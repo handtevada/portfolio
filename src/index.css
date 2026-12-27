@@ -1,34 +1,99 @@
 :root {
-  font-family: 'Space Mono', monospace;
-  line-height: 1.5;
-  font-weight: 400;
+  /* Sampled from the desk illustration. */
+  --red: #e64645;
+  --red-deep: #b3252b;
+  --teal: #acd1d9;
+  --cream: #fffaee;
+  --navy: #0d2135;
+  --night: #03171a;
+  --blue: #5689b7;
 
-  color-scheme: dark;
-  color: #dbdbdb;
-  background: #0f0f0f;
+  --display: 'Mitr', sans-serif;
+  --body: 'Anuphan Variable', sans-serif;
+  --mono: 'Space Mono', monospace;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+  --snap: cubic-bezier(0.16, 1, 0.3, 1);
+
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--navy);
+  background: var(--teal);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-* {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
-  font-family: 'Space Mono', monospace;
-  font-size: 16px;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  margin: 0;
   min-width: 320px;
-  min-height: 100vh;
-  background: #216acb;
 }
 
-#root {
-  width: 100%;
-  min-height: 100vh;
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.08em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--navy);
+  color: var(--cream);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

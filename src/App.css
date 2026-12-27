@@ -1,160 +1,622 @@
-.app {
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px;
-  box-sizing: border-box;
-  position: relative;
+.page {
+  container-type: inline-size;
+  overflow-x: clip;
+
+  /* The artwork is square and flush right; the red panel takes what is left. */
+  --art: min(50cqw, 100svh);
+  /* Where the loose cable leaves the bottom edge of the artwork. */
+  --cable-x: calc(100cqw - var(--art) * 0.682);
+  --cable: calc(var(--art) * 0.024);
 }
 
-.app::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(255, 255, 255, 0.03) 0px,
-    rgba(255, 255, 255, 0.03) 1px,
-    transparent 1px,
-    transparent 2px
-  );
-  pointer-events: none;
-  z-index: 999;
-}
-
-.header {
-  text-align: center;
-  color: white;
-}
-
-.header h1 {
-  font-family: 'Amatic SC', cursive;
-  font-size: 3.5em;
-  font-weight: 700;
-  margin: 0;
-  color: white;
-  letter-spacing: 3px;
-}
-
-.command-list {
-  background: rgba(39, 43, 54, 0.37);
-  padding: 20px;
-  border-radius: 5px;
-}
-
-.command-list-header {
-  color: white;
-  font-family: 'Space Mono', monospace;
-  font-size: 16px;
-  margin-bottom: 15px;
-  font-weight: bold;
-  letter-spacing: 2px;
-}
-
-.command-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.command-btn {
-  background: #272b36;
-  border: 2px solid #dbdbdb;
-  color: #dbdbdb;
-  padding: 10px 20px;
-  border-radius: 0;
-  font-family: 'Space Mono', monospace;
-  font-size: 13px;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  position: relative;
-  overflow: hidden;
-}
-
-.command-btn::before {
-  content: '';
+.defs {
   position: absolute;
-  top: 50%;
-  left: 50%;
   width: 0;
   height: 0;
-  border-radius: 0;
-  background: rgba(219, 219, 219, 0.2);
-  transform: translate(-50%, -50%);
-  transition: width 0.4s ease, height 0.4s ease;
 }
 
-.command-btn:hover::before {
+/* Hero */
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr var(--art);
+  background: var(--red);
+  color: var(--night);
+}
+
+.hero-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(1rem, 2.5cqw, 3rem);
+  padding: clamp(1.25rem, 2.5vw, 2.25rem) var(--gutter) clamp(2rem, 4.5vw, 4.5rem);
+}
+
+.hero nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem clamp(0.75rem, 2cqw, 1.5rem);
+  font-weight: 600;
+}
+
+.hero nav a {
+  padding-block: 0.4rem;
+  text-decoration-color: transparent;
+}
+
+.hero nav a:hover {
+  text-decoration-color: currentColor;
+}
+
+.hero h1 {
+  font-size: clamp(3rem, 7.3cqw, 9rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  margin-left: -0.05em;
+}
+
+.hero h1 span {
+  display: block;
+}
+
+.hero-copy p {
+  max-width: 32ch;
+  margin-block: 1.5rem 2rem;
+  font-size: clamp(1.125rem, 1.5cqw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.5rem;
+  border-radius: 0.6rem;
+  background: var(--night);
+  color: var(--cream);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.3s var(--snap);
+}
+
+.button:hover {
+  background: #173250;
+}
+
+.hero-art {
+  position: relative;
+  aspect-ratio: 1;
+  align-self: end;
+  background: var(--night);
+}
+
+.hero-art img {
+  display: block;
   width: 100%;
   height: 100%;
 }
 
-.command-btn:hover {
-  background: #dbdbdb;
-  color: #000;
-  border-color: #00ff41;
-  transform: scale(1.05);
-  text-shadow: none;
-  animation: glitchBorder 0.3s ease-in-out infinite, colorShift 2s linear infinite;
+/* Two patches of hood colour that cover the eyes for a moment: a blink. */
+.eyelid {
+  position: absolute;
+  left: 45.2%;
+  top: 41%;
+  width: 3.6%;
+  height: 2%;
+  background: #0d2034;
+  opacity: 0;
+  animation: blink 5.5s step-end infinite;
 }
 
-@keyframes glitchBorder {
+.eyelid + .eyelid {
+  left: 53%;
+}
+
+@keyframes blink {
   0%,
   100% {
-    box-shadow: 2px 2px 0 #00ff41, -2px -2px 0 #ff00ff;
+    opacity: 0;
   }
-  25% {
-    box-shadow: -2px 2px 0 #00ff41, 2px -2px 0 #ff00ff;
+  60% {
+    opacity: 1;
   }
-  50% {
-    box-shadow: 2px -2px 0 #00ff41, -2px 2px 0 #ff00ff;
+  62.5% {
+    opacity: 0;
   }
-  75% {
-    box-shadow: -2px -2px 0 #00ff41, 2px 2px 0 #ff00ff;
+  66% {
+    opacity: 1;
   }
-}
-
-@keyframes colorShift {
-  0% {
-    filter: hue-rotate(0deg);
-  }
-  100% {
-    filter: hue-rotate(360deg);
+  68% {
+    opacity: 0;
   }
 }
 
-.command-btn:active {
-  transform: scale(0.95);
+/* Terminal */
+
+.console {
+  position: relative;
+  padding: clamp(3.5rem, 8vw, 7.5rem) var(--gutter) 0;
 }
 
-/* Responsive design */
-@media (max-width: 768px) {
-  .app {
-    padding: 10px;
+.console h2 {
+  max-width: 9ch;
+}
+
+.console-hint {
+  margin-block: 1rem clamp(2rem, 4vw, 3.5rem);
+  max-width: 28ch;
+}
+
+.cable-drop {
+  position: absolute;
+  top: 0;
+  left: var(--cable-x);
+  width: calc(var(--art) * 0.22);
+  height: 24rem;
+  overflow: visible;
+  filter: url(#rough);
+}
+
+.cable-drop path {
+  fill: none;
+  stroke: #051a2a;
+  stroke-width: var(--cable);
+}
+
+.terminal-stage {
+  position: relative;
+}
+
+/* Hides behind the terminal until a secret command gives it a mood. */
+.lookout {
+  position: absolute;
+  top: 0;
+  right: 33%;
+  width: clamp(5.25rem, 12cqw, 11rem);
+  overflow: visible;
+  visibility: hidden;
+  transform: translateY(1rem);
+  transition:
+    transform 0.35s var(--snap),
+    visibility 0s 0.35s;
+}
+
+.lookout[data-mood] {
+  visibility: visible;
+  transform: translateY(-88%);
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.lookout[data-mood='sleepy'] {
+  transform: translateY(-74%) rotate(-5deg);
+}
+
+.lookout-hoodie {
+  fill: #7fb0bd;
+}
+
+.lookout-shade {
+  fill: var(--navy);
+}
+
+.lookout-skin {
+  fill: #fdeadb;
+}
+
+.lookout-eyes,
+.lookout-mouth {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.lookout-eyes {
+  stroke: var(--red);
+}
+
+.lookout-mouth {
+  stroke: var(--night);
+  stroke-width: 3;
+}
+
+.terminal {
+  position: relative;
+  padding: clamp(0.6rem, 1.4vw, 1.25rem);
+  border-radius: clamp(1rem, 2vw, 1.75rem);
+  background: var(--night);
+}
+
+.terminal-screen {
+  display: flex;
+  flex-direction: column;
+  height: clamp(24rem, 55svh, 32rem);
+  border-radius: clamp(0.5rem, 1vw, 0.9rem);
+  overflow: hidden;
+  background: var(--cream);
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+}
+
+.terminal-log {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1rem, 2.2vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.terminal-log:focus-visible {
+  outline-offset: -5px;
+}
+
+.terminal-entry {
+  padding-bottom: 1.5rem;
+}
+
+.terminal-entry > p {
+  max-width: 68ch;
+}
+
+.terminal-entry > * + * {
+  margin-top: 0.75rem;
+}
+
+.terminal-entry pre {
+  font: inherit;
+  line-height: 1.25;
+}
+
+.terminal-echo {
+  font-weight: 700;
+}
+
+.terminal-echo span,
+.terminal-form label {
+  color: var(--red-deep);
+  font-weight: 700;
+}
+
+.term-pairs {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.term-pairs > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 60ch);
+  gap: 1rem;
+}
+
+.term-pairs dt {
+  font-weight: 700;
+}
+
+.terminal-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: clamp(1rem, 2.2vw, 2rem);
+  border-top: 3px solid var(--teal);
+}
+
+.terminal-form label {
+  white-space: nowrap;
+}
+
+.terminal-form input {
+  flex: 1;
+  min-width: 0;
+  padding-block: 1rem;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  caret-color: var(--red);
+  outline: none;
+}
+
+.terminal-form input::placeholder {
+  color: var(--navy);
+  opacity: 0.62;
+}
+
+.terminal-form:focus-within {
+  border-top-color: var(--red);
+}
+
+.terminal-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: clamp(0.6rem, 1.4vw, 1.25rem);
+}
+
+.terminal-keys button {
+  flex: 1 0 auto;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.9rem;
+  border: 0;
+  border-bottom: 4px solid var(--blue);
+  border-radius: 0.45rem;
+  background: var(--teal);
+  color: var(--night);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s var(--snap);
+}
+
+.terminal-keys button:hover {
+  background: var(--cream);
+}
+
+.terminal-keys button:active {
+  border-bottom-width: 1px;
+  transform: translateY(3px);
+}
+
+.terminal-keys button:focus-visible {
+  outline-color: var(--cream);
+}
+
+/* Experience: the cable leaves the terminal and runs down the career. */
+
+.career {
+  --rail: clamp(1.25rem, 6cqw, 6rem);
+  position: relative;
+  padding: clamp(4rem, 8vw, 7rem) var(--gutter) clamp(3rem, 6vw, 5rem);
+}
+
+.career::before {
+  content: '';
+  position: absolute;
+  top: -0.5rem;
+  bottom: -0.5rem;
+  left: calc(var(--gutter) + var(--rail) - var(--cable) / 2);
+  width: var(--cable);
+  background: var(--night);
+  filter: url(#rough);
+}
+
+.career h2,
+.career ol {
+  padding-left: calc(var(--rail) + clamp(1.75rem, 5cqw, 5rem));
+}
+
+.career ol {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* Each stretch of cable is as long as the job was. */
+.career li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 0.5fr) 0.8fr 1.3fr;
+  align-content: start;
+  gap: 0.25rem 2rem;
+  min-height: calc(9rem + var(--years) * 1.75rem);
+  padding-bottom: 2rem;
+}
+
+.career li::before {
+  content: '';
+  position: absolute;
+  top: 0.1em;
+  left: calc(-1 * clamp(1.75rem, 5cqw, 5rem));
+  width: max(1.75rem, var(--cable) * 1.7);
+  aspect-ratio: 1;
+  border: 0.4rem solid var(--night);
+  border-radius: 50%;
+  background: var(--cream);
+  transform: translateX(-50%);
+}
+
+.career li:first-child::before {
+  background: var(--red);
+}
+
+.career-period,
+.career h3 {
+  font-family: var(--display);
+  font-size: clamp(1.375rem, 2.3cqw, 2.125rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.career-detail p {
+  max-width: 56ch;
+}
+
+.career-detail .career-tools {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+/* Skills */
+
+.skills {
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  padding: clamp(4rem, 9vw, 8rem) var(--gutter);
+  background: var(--night);
+  color: var(--cream);
+}
+
+.skills h2 {
+  max-width: 7ch;
+}
+
+.skills dl {
+  display: grid;
+  gap: 2rem;
+}
+
+.skills dt,
+.life dt,
+.life h3 {
+  font-family: var(--display);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.skills dt {
+  color: var(--teal);
+}
+
+.skills dd {
+  max-width: 58ch;
+}
+
+.tools {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7em;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 4.6cqw, 4.25rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--red);
+}
+
+/* Off the clock */
+
+.life {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 6vw, 6rem);
+  padding: clamp(4rem, 9vw, 8rem) var(--gutter);
+  background: var(--cream);
+}
+
+.life h2 {
+  grid-column: 1 / -1;
+}
+
+.life-hobbies {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+.life-hobbies > div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.life-side > * + h3 {
+  margin-top: 2rem;
+}
+
+/* Contact */
+
+.contact {
+  padding: clamp(4rem, 8vw, 7rem) var(--gutter) clamp(2.5rem, 4vw, 4rem);
+  background: var(--red);
+  color: var(--night);
+}
+
+.contact-email {
+  display: inline-block;
+  margin-block: 1.25rem clamp(2.5rem, 5vw, 4.5rem);
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 4.6cqw, 4.25rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.contact ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.5rem;
+}
+
+.contact li a {
+  display: inline-block;
+  padding-block: 0.4rem;
+  font-weight: 700;
+}
+
+.contact li span {
+  font-weight: 500;
+}
+
+/* Not enough room for three columns: the detail moves under the company. */
+@media (max-width: 1100px) {
+  .career li {
+    grid-template-columns: minmax(8.5rem, 0.4fr) 1fr;
   }
 
-  .header h1 {
-    font-size: 1.8em;
-  }
-
-  .command-buttons {
-    gap: 8px;
-  }
-
-  .command-btn {
-    font-size: 11px;
-    padding: 8px 15px;
+  .career-detail {
+    grid-column: 2;
+    margin-top: 0.5rem;
   }
 }
 
-[class*='index_editorWithTopBar'] {
-  min-height: 400px;
-  max-height: 400px;
+@media (max-width: 900px) {
+  .page {
+    --art: 100cqw;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.75rem, 15cqw, 7rem);
+  }
+
+  /* On a phone the cable crosses above the heading, then drops to its right. */
+  .console {
+    padding-top: 9rem;
+  }
+
+  .cable-drop {
+    width: 70cqw;
+    height: 13rem;
+  }
+
+  .console h2,
+  .console-hint {
+    max-width: 55%;
+  }
+
+  .lookout {
+    right: 14%;
+  }
+
+  .term-pairs > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .term-pairs {
+    gap: 0.75rem;
+  }
+
+  .career li {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding-bottom: 2.75rem;
+  }
+
+  .career-detail {
+    grid-column: 1;
+  }
+
+  .skills,
+  .life {
+    grid-template-columns: 1fr;
+  }
+
+  .life-hobbies > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 }
