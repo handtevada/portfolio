@@ -1,89 +1,149 @@
-import React from 'react';
-import { ReactTerminal, TerminalContext } from 'react-terminal';
+import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent, ReactNode, SubmitEvent } from 'react';
 
-import { commands as commandList } from './constants/commands';
+import Lookout from './Lookout';
+import { commands, helpResult } from './constants/commands';
+import { findSecret } from './constants/secrets';
+import type { Mood } from './constants/secrets';
 
-const Terminal = () => {
-  const terminalRef = React.useRef<HTMLDivElement>(null);
-  const { setBufferedContent, setTemporaryContent } = React.useContext(TerminalContext);
-  const prompt = 'portfolio $ ';
+interface Entry {
+  id: number;
+  input: string;
+  output: ReactNode;
+}
 
-  React.useEffect(() => {
-    // Auto focus terminal input when component mounts
-    const timer = setTimeout(() => {
-      const terminalInput = document.querySelector('.terminal-input') as HTMLInputElement;
-      if (terminalInput) {
-        terminalInput.focus();
-      }
-    }, 100);
+const PROMPT = 'portfolio $';
+const COMMAND_NAMES = [...commands.map(({ alias }) => alias), 'help', 'clear', 'sudo hire-me'];
 
-    return () => clearTimeout(timer);
-  }, []);
-
-  const commands = {
-    help: (
-      <span>
-        {commandList.map((cmd) => (
-          <div key={cmd.alias}>
-            <strong>{cmd.alias}</strong> - {cmd.description}
-          </div>
-        ))}
-        <strong>clear</strong> - clears the console. <br />
-      </span>
-    ),
-    intro: commandList[0].result,
-    Intro: commandList[0].result,
-    edu: commandList[1].result,
-    Edu: commandList[1].result,
-    lang: commandList[2].result,
-    Lang: commandList[2].result,
-    strong: commandList[3].result,
-    Strong: commandList[3].result,
-    prog: commandList[4].result,
-    Prog: commandList[4].result,
-    hob: commandList[5].result,
-    Hob: commandList[5].result,
-    exp: commandList[6].result,
-    Exp: commandList[6].result,
-    contact: commandList[7].result,
-    Contact: commandList[7].result,
-    clear: () => {
-      setBufferedContent([]);
-      setTemporaryContent('');
-    },
-  };
-
-  const welcomeMessage = (
-    <span>
-      Keerati's Portfolio Terminal. <br />
-      Type "help" for all available commands. <br />
-      <br />
-    </span>
-  );
-
+const resolve = (input: string): ReactNode => {
+  const name = input.toLowerCase();
+  if (name === '') return null;
+  if (name === 'help') return helpResult;
   return (
-    <div ref={terminalRef}>
-      <ReactTerminal
-        prompt={prompt}
-        themes={{
-          'custom-theme': {
-            themeBGColor: '#272B36',
-            themeToolbarColor: '#4c5063ff',
-            themeColor: '#559efeff',
-            themePromptColor: '#DBDBDB',
-          },
-        }}
-        theme='custom-theme'
-        welcomeMessage={welcomeMessage}
-        commands={commands}
-        defaultHandler={(command: string, commandArguments: string[]) => {
-          return `${command} passed on to default handler with arguments ${commandArguments}`;
-        }}
-      />
-    </div>
+    commands.find(({ alias }) => alias === name)?.result ?? (
+      <p>
+        No command called “{input}”. Type <strong>help</strong> to see what works.
+      </p>
+    )
   );
 };
 
-Terminal.displayName = 'Terminal';
+function Terminal() {
+  const [entries, setEntries] = useState<Entry[]>([
+    { id: 0, input: 'intro', output: resolve('intro') },
+  ]);
+  const [value, setValue] = useState('');
+  const [history, setHistory] = useState<string[]>([]);
+  // Position in history while browsing with the arrow keys; null means a fresh line.
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [mood, setMood] = useState<Mood | null>(null);
+  const nextId = useRef(1);
+  const logRef = useRef<HTMLDivElement>(null);
+
+  // Bring the newest command to the top of the screen so long answers read from the start.
+  useEffect(() => {
+    const log = logRef.current;
+    const last = log?.lastElementChild;
+    if (log && last instanceof HTMLElement) log.scrollTop = last.offsetTop;
+  }, [entries]);
+
+  const run = (raw: string) => {
+    const input = raw.trim();
+    setValue('');
+    setCursor(null);
+    if (input) setHistory((prev) => [...prev, input]);
+
+    const secret = findSecret(input.toLowerCase().replace(/\s+/g, ' '));
+    setMood(secret?.mood ?? null);
+
+    if (input.toLowerCase() === 'clear') {
+      setEntries([]);
+      return;
+    }
+    const entry = { id: nextId.current++, input, output: secret?.output ?? resolve(input) };
+    setEntries((prev) => [...prev, entry]);
+  };
+
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    run(value);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowUp' && history.length > 0) {
+      event.preventDefault();
+      const next = Math.max(0, (cursor ?? history.length) - 1);
+      setCursor(next);
+      setValue(history[next]);
+    } else if (event.key === 'ArrowDown' && cursor !== null) {
+      event.preventDefault();
+      const next = cursor + 1;
+      setCursor(next < history.length ? next : null);
+      setValue(history[next] ?? '');
+    } else if (event.key === 'Tab' && !event.shiftKey && value) {
+      // Only take over Tab when it completes something, so keyboard users can still leave.
+      const match = COMMAND_NAMES.find((name) => name.startsWith(value.toLowerCase()));
+      if (match && match !== value) {
+        event.preventDefault();
+        setValue(match);
+      }
+    }
+  };
+
+  return (
+    <div className='terminal-stage'>
+      <Lookout mood={mood} />
+      <div className='terminal'>
+        <div className='terminal-screen'>
+          <div
+            className='terminal-log'
+            ref={logRef}
+            role='log'
+            aria-label='Terminal output'
+            tabIndex={0}
+          >
+            {entries.map(({ id, input, output }) => (
+              <div className='terminal-entry' key={id}>
+                <p className='terminal-echo'>
+                  <span>{PROMPT}</span> {input}
+                </p>
+                {output}
+              </div>
+            ))}
+          </div>
+          <form className='terminal-form' onSubmit={handleSubmit}>
+            <label htmlFor='terminal-input'>{PROMPT}</label>
+            <input
+              id='terminal-input'
+              aria-label='Terminal command'
+              value={value}
+              onChange={(event) => {
+                setValue(event.target.value);
+                setCursor(null);
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder='help'
+              autoCapitalize='none'
+              autoComplete='off'
+              autoCorrect='off'
+              spellCheck={false}
+              enterKeyHint='go'
+            />
+          </form>
+        </div>
+        <div className='terminal-keys' role='group' aria-label='Run a command'>
+          {commands.map(({ alias, name }) => (
+            <button key={alias} type='button' onClick={() => run(alias)}>
+              {name}
+            </button>
+          ))}
+          <button type='button' onClick={() => run('clear')}>
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default Terminal;
